@@ -3,8 +3,8 @@
    Hell ist Vorgabe, dunkel folgt dem System (prefers-color-scheme). Alle Textpaare sind mit der WCAG-Formel gerechnet (≥ 4,5:1,
    Ränder von Bedienelementen ≥ 3:1). Schrift: nur die lokalen Lato-Schnitte 400 und 700. */
 
-@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url("/lato-regular.woff2") format("woff2"); }
-@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url("/lato-700.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url("../lato-regular.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url("../lato-700.woff2") format("woff2"); }
 
 :root {
   color-scheme: light dark;

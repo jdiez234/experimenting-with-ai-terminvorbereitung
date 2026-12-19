@@ -2,7 +2,7 @@
    Bildschirm, Ruhe durch Fläche statt Rahmen, große Ziele, die Gelenklinie als Zeichen. Farben, Schrift, Abstände, Radien und
    Dauern kommen ausschließlich aus tokens.css (hell, dunkel, Kontrastmodus). Mobil zuerst; ab 1024 px zwei Spalten.
    Präfixe: pt- (bestehende Bausteine, auch von /patient/vorbereitung genutzt), gz- (Runde 12). */
-@import url("/patient/tokens.css");
+@import url("tokens.css");
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }

@@ -5,6 +5,8 @@
 .claude/
 node_modules/
 coverage/
+# Statische Demo (npm run build:pages; veröffentlicht im Branch gh-pages)
+site/
 # Logs und Ausgaben der Browserprüfung
 *.log
 logs/

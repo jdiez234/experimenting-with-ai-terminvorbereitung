@@ -162,7 +162,8 @@ test('RT1-5/RT1-8/RT1-3: neuer Testlauf, Sitzung beendet, Startlink leert das Fe
   assert.match(app, /document\.addEventListener\('visibilitychange', checkRun\);/);
   assert.match(app, /window\.addEventListener\('focus', checkRun\);/);
   assert.match(app, /runSig\(now\) === S\.runSig\) return;\s*try \{ sessionStorage\.clear\(\); \}/);
-  assert.match(app, /location\.replace\('\/patient\?neu=1'\);/);
+  // Statische Demo: dieselbe Adresse über pageUrl (public-patient/paths.mjs; auf dem Server unverändert /patient?neu=1).
+  assert.match(app, /location\.replace\(pageUrl\('\/patient\?neu=1'\)\);/);
   assert.match(app, /if \(!params\.has\('neu'\)\) return;\s*try \{ sessionStorage\.clear\(\); \}/);
   assert.match(app, /const el = document\.querySelector\(opts\.focus\) \?\? root\.querySelector\('h1'\);/);
   assert.match(app, /fk: 'gz-expired', role: 'status'/);
@@ -170,7 +171,7 @@ test('RT1-5/RT1-8/RT1-3: neuer Testlauf, Sitzung beendet, Startlink leert das Fe
   const course = read('public-patient/course.mjs');
   assert.match(course, /confirmDialog\(\{title: 'Demo zurücksetzen\?'/);
   assert.match(course, /await api\.demoReset\(\);/);
-  assert.match(course, /try \{ sessionStorage\.clear\(\); \} catch \{ \/\* ohne Speicher \*\/ \}\s*location\.replace\('\/patient\?neu=1'\);/);
+  assert.match(course, /try \{ sessionStorage\.clear\(\); \} catch \{ \/\* ohne Speicher \*\/ \}\s*location\.replace\(pageUrl\('\/patient\?neu=1'\)\);/);
   assert.doesNotMatch(app + read('public-patient/api.mjs'), /testlead\.mjs|'\/api\/state'|'\/api\/actions'/);
 });
 

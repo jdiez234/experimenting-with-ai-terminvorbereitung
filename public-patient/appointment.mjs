@@ -6,6 +6,7 @@ import {api, memo} from './api.mjs';
 import {isSessionError, firstName, stampWord, errorText, parseBirth, normalizeCode, displayCode, longDay, timeWord, durationWord, apptLine, apptState, prepState, upcomingOf, plainWords, WEEKDAYS, DAYTIMES, preferenceOf, devWordsIn} from './model.mjs';
 import {downloadIcs} from './ics.mjs';
 import {groupsOf, mergeGroups} from './booking.mjs';
+import {pageUrl} from './paths.mjs';
 
 const go = (route, opts) => hooks.go(route, opts);
 const render = opts => hooks.render(opts);
@@ -110,7 +111,7 @@ function viewAppointment(a) {
   const msgs = messagesFor(a.id);
   const changeAsked = (stateOf().intakes ?? []).some(i => i.kind === 'termin_aendern' && i.relatedAppointmentId === a.id && !['abgebrochen', 'erledigt'].includes(i.status));
   const canPrep = upcoming && prep && (prep.canStart || ['begonnen', 'gesendet', 'wird_ergaenzt'].includes(prep.status));
-  const prepHref = prep?.link ?? `/patient/vorbereitung#/termin/${a.id}`;
+  const prepHref = pageUrl(prep?.link ?? `/patient/vorbereitung#/termin/${a.id}`);
   const prepPrimary = canPrep && ps.primary;
   const title = cancelled ? (other ? 'Der Termin ist abgesagt.' : 'Ihr Termin ist abgesagt.') : fresh ? (other ? 'Der Termin ist gebucht.' : 'Ihr Termin ist gebucht.') : moved ? (other ? 'Der Termin ist verschoben.' : 'Ihr Termin ist verschoben.') : whose;
   const lead = cancelled ? 'Der Platz ist wieder frei. Sie müssen nichts weiter tun.' : fresh ? (other?.name ? `Für ${other.name}. Unten steht, wie es weitergeht.` : 'Wir freuen uns auf Sie. Unten steht, wie es weitergeht.') : moved ? 'Der neue Termin gilt ab sofort. Der alte Platz ist wieder frei.' : null;

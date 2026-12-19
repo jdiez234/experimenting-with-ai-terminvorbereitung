@@ -9,8 +9,11 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test",
+    "test": "node --test \"test/**/*.test.mjs\"",
     "reset": "node scripts/reset.mjs",
-    "check:browser": "node scripts/browser/journey-check.mjs"
+    "check:browser": "node scripts/browser/journey-check.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "serve:pages": "node scripts/serve-pages.mjs",
+    "check:browser:static": "node scripts/browser/journey-check.mjs --static"
   }
 }

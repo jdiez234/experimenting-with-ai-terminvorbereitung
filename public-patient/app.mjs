@@ -14,6 +14,7 @@ import {renderAppointment, renderReschedule, renderMessages, renderResend} from 
 import {renderDocs, renderWorse} from './short.mjs';
 import {renderLogin, renderAccount, renderStartLink} from './account.mjs';
 import {coursePersonaBox, demoResetLink} from './course.mjs';
+import {pageUrl} from './paths.mjs';
 
 const main = () => document.getElementById('main');
 const today = () => S.settings?.demoDate ?? new Date().toISOString().slice(0, 10);
@@ -26,7 +27,7 @@ const practiceName = () => String(S.portal?.practice?.name ?? 'Gelenkzentrum Jen
 
 async function loadFields() {
   try {
-    const mod = await import('/src/portal.mjs');
+    const mod = await import('../src/portal.mjs');
     S.fields = mod.PORTAL_FIELDS ?? FALLBACK_FIELDS;
     S.kindFields = mod.KIND_FIELDS ?? null;
     S.portalModule = mod;
@@ -36,7 +37,7 @@ async function loadFields() {
     S.kindFields = null;
   }
   // Körperkarte (geteiltes Modul). Ohne sie bleibt die Auswahl Körperstelle/Seite als gleichwertiger Rückfall.
-  try { S.bodymap = await import('/src/bodymap.mjs'); } catch { S.bodymap = null; }
+  try { S.bodymap = await import('../src/bodymap.mjs'); } catch { S.bodymap = null; }
 }
 
 function applySettings(state) {
@@ -440,7 +441,7 @@ function viewArea() {
     const canPrep = mine && a.prep && (a.prep.canStart || ['begonnen', 'wird_ergaenzt'].includes(a.prep.status)) && ps.primary;
     const primary = first && main === 'appt';
     const open = btn({label: first ? 'Termin öffnen' : 'Öffnen', variant: primary && !canPrep ? 'primary' : 'secondary', fk: `gz-appt-open-${a.id}`, ariaLabel: `${apptOwnerTitle(e)} am ${longDay(a.date)} öffnen`, onClick: () => openAppointment(e)});
-    const prep = canPrep ? h('a', {class: `btn ${primary ? 'btn-primary' : 'btn-secondary'}`, href: a.prep.link ?? `/patient/vorbereitung#/termin/${a.id}`, 'data-fk': `gz-appt-prepare-${a.id}`}, a.prep.status === 'begonnen' ? 'Vorbereitung fortsetzen' : 'Termin vorbereiten') : null;
+    const prep = canPrep ? h('a', {class: `btn ${primary ? 'btn-primary' : 'btn-secondary'}`, href: pageUrl(a.prep.link ?? `/patient/vorbereitung#/termin/${a.id}`), 'data-fk': `gz-appt-prepare-${a.id}`}, a.prep.status === 'begonnen' ? 'Vorbereitung fortsetzen' : 'Termin vorbereiten') : null;
     return h('li', {'data-fk': `pt-appt-${a.id}`}, apptCard(a, {today: today(), heading: 'h3', place: a.address ?? null, personName: e.own && persons.length < 2 ? null : e.own ? 'Sie' : e.person?.name ?? null,
       // R3-8: Ein offener Änderungswunsch steht an der Terminkarte (der Termin bleibt gebucht, bis das Team ihn ändert).
       note: (() => { const prepChip = a.prep ? chip(ps.word, {tone: a.prep.status === 'gesendet' ? 'ok' : a.prep.status && a.prep.status !== 'keine' ? 'info' : 'wait', iconName: a.prep.status === 'gesendet' ? 'check' : 'pen', fk: `gz-appt-prep-${a.id}`}) : null;
@@ -658,7 +659,7 @@ async function checkRun() {
   if (!now || !S.runSig || runSig(now) === S.runSig) return;
   try { sessionStorage.clear(); } catch { /* ohne Speicher */ }
   S.session = null; S.flow = null; S.book = null; S.login = null; S.acct = null; S.find = null; S.move = null; S.short = null; S.worse = null; S.docs = null;
-  location.replace('/patient?neu=1');
+  location.replace(pageUrl('/patient?neu=1'));
 }
 function watchRun() {
   document.addEventListener('visibilitychange', checkRun);

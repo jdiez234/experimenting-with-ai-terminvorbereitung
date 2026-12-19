@@ -2,6 +2,7 @@
 // Beides gibt es nur, wenn der Server die Kursangaben liefert (settings.testRun.course, nur im Testmodus).
 import {h, btn, linkBtn, notice, busy, confirmDialog} from './kit.mjs';
 import {api} from './api.mjs';
+import {pageUrl, STATIC_DEMO} from './paths.mjs';
 
 export const courseOf = testRun => (testRun?.active && testRun.course?.active ? testRun.course : null);
 
@@ -18,7 +19,7 @@ export async function demoReset() {
     busy(false);
     document.getElementById('gz-demo-reset-error')?.remove();
     const el = notice({tone: 'warn', role: 'alert', fk: 'gz-demo-reset-error', title: 'Das Zurücksetzen hat nicht geklappt.',
-      text: `${error?.message ?? 'Unbekannter Fehler.'} Alternative: Server stoppen und „npm run reset“ ausführen.`});
+      text: `${error?.message ?? 'Unbekannter Fehler.'} ${STATIC_DEMO ? 'Alternative: die Website-Daten dieser Seite im Browser löschen.' : 'Alternative: Server stoppen und „npm run reset“ ausführen.'}`});
     el.id = 'gz-demo-reset-error';
     el.classList.add('pt-toast', 'gz-noprint');
     document.body.append(el);
@@ -26,7 +27,7 @@ export async function demoReset() {
     return false;
   }
   try { sessionStorage.clear(); } catch { /* ohne Speicher */ }
-  location.replace('/patient?neu=1');
+  location.replace(pageUrl('/patient?neu=1'));
   return true;
 }
 
@@ -45,6 +46,6 @@ export function coursePersonaBox(testRun, {onGuest} = {}) {
     children: h('div', {class: 'gz-course-box'},
       h('p', null, h('strong', null, `${persona.name} (${persona.id})`), ` – ${when}`),
       h('div', {class: 'pt-inline-choices'},
-        h('a', {class: 'btn btn-primary', href: persona.startPath, 'data-fk': 'gz-course-login'}, 'Als Testperson anmelden'),
+        h('a', {class: 'btn btn-primary', href: pageUrl(persona.startPath), 'data-fk': 'gz-course-login'}, 'Als Testperson anmelden'),
         onGuest ? btn({label: 'Als Gast mit erfundenen Daten buchen', fk: 'gz-course-guest', onClick: onGuest}) : null))});
 }

@@ -1,7 +1,7 @@
 // Bausteine der Patientenseite: Zustand, Knöpfe, Hinweise, Felder mit „Warum fragen wir das?“, „Weiß ich nicht“ und
 // weiteren Antwortzuständen, Körperkarte, Alltagskarten, Dialog. DOM-Erzeugung über h() aus /ui.mjs (ohne innerHTML).
 // Jeder Knopf hat ein sichtbares Wort. Radio- und Ankreuzfelder bleiben sichtbar und anklickbar (Browserprüfung klickt sie).
-import {h, icon} from '/ui.mjs';
+import {h, icon} from '../ui.mjs';
 import {gzIcon, gzMark, gzCheck} from './icons.mjs';
 import {UNKNOWN, NO_UNKNOWN, fieldKey, fieldDef, whyText, splitBirth, URGENT_FIELD, URGENT_NOTE, toggleUrgent, MAX_TEXT, STATE_LABELS, urgentGroups,
   MAX_LOCATIONS, MAX_LOCATION_TEXT, nextLocationId, simplifyPoints, needsMain, BODY_FRAME, RADIATION_CHOICES, WIDE_ZONES, needsBothSidesQuestion, bodyAreas,

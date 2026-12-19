@@ -9,6 +9,7 @@ import {S, hooks, h, icon, btn, linkBtn, notice, busy, fieldControl, figure, ann
 import * as K from './kit.mjs';
 import {api} from './api.mjs';
 import {demoResetLink} from './course.mjs';
+import {pageUrl} from './paths.mjs';
 import {FALLBACK_FIELDS, errorText, cleanLocations, mergeDetails, germanDate, UNKNOWN} from './model.mjs';
 import * as C from './companion.mjs';
 // R12 Prüfschleife 1: gemeinsame Hilfen der Patientenseite (Zeit in Europe/Berlin, Sprungziel, Geburtsdatum) – als Namensraum, mit ?. benutzt.
@@ -67,14 +68,14 @@ const card = a => PP?.appointmentCardText?.(a) ?? null;
 // Testmodus (J12-16): die fiktive Testnummer mit Vermerk statt „in dieser Demo nicht hinterlegt“; nie ein tel:-Ziel.
 const testPhoneText = () => { const t = settings()?.testRun; return testMode() && t?.phone ? `Telefon der Praxis: ${t.phone} (${t.phoneNote ?? 'Testnummer – bitte nicht anrufen'}).` : null; };
 // Rückweg zu „Mein Termin“ der Patientenseite (docs/R12-JOURNEYS.md, Schnittstellenregel).
-const myAppointmentHref = () => { const a = appointment(); return a ? `/patient#/termin/${a.id}` : '/patient'; };
+const myAppointmentHref = () => { const a = appointment(); return pageUrl(a ? `/patient#/termin/${a.id}` : '/patient'); };
 C.onSpeaking(on => { R.speaking = on; const fig = document.querySelector('.pc-avatar'); if (fig) fig.classList.toggle('is-speaking', on); });
 
 // ---------------------------------------------------------------- Laden und Routen
 
 async function boot() {
   try {
-    [PP, PM, S.bodymap, AN] = await Promise.all([import('/src/prep-paths.mjs'), import('/src/portal.mjs'), import('/src/bodymap.mjs'), import('/src/anamnesis.mjs')]);
+    [PP, PM, S.bodymap, AN] = await Promise.all([import('../src/prep-paths.mjs'), import('../src/portal.mjs'), import('../src/bodymap.mjs'), import('../src/anamnesis.mjs')]);
     // Review M8-13: Warum-Texte der Terminvorbereitung (keine Zusage einer Reaktion).
     S.fields = PM.PREP_FIELDS ?? PM.PORTAL_FIELDS;
     // R11-Review P11-9: „(freiwillig)“ nicht an jeder Frage (die Willkommensseite sagt „Fast alles ist freiwillig“), einheitlich „Weiß nicht“.
@@ -114,7 +115,7 @@ function newRun() {
   try { window.sessionStorage.clear(); } catch { /* nichts */ }
   R.state = null; R.values = {}; R.history = []; R.partSeen = null;
   main()?.replaceChildren(h('p', {role: 'status'}, 'Ein neuer Testlauf hat begonnen. Sie werden zur Startseite geleitet …'));
-  location.replace('/patient?neu=1');
+  location.replace(pageUrl('/patient?neu=1'));
   return true;
 }
 // Kennung aus dem geladenen Stand merken; true, wenn dieses Fenster aus einem früheren Testlauf stammt (dann wird aufgeräumt).
@@ -1147,7 +1148,7 @@ const logoutAndLeave = async () => {
   C.stop();
   await api.logout().catch(() => {});
   windowStore.drop('gzj-prep-ui', TEST_ACK_KEY, PERSON_KEY);
-  if (testMode()) { location.assign('/patient'); return; }
+  if (testMode()) { location.assign(pageUrl('/patient')); return; }
   location.hash = '#/'; location.reload();
 };
 
@@ -1168,7 +1169,7 @@ function viewStart(flowKey = null) {
     flows.length && chosen ? linkBtn({label: 'Andere Demo-Person wählen', fk: 'pp-demo-all', onClick: () => go('#/')}) : null,
     flows.length ? null : h('div', {class: 'pp-actions', 'data-fk': 'pp-start-ways'},
       h('p', null, 'Die Vorbereitung öffnen Sie über Ihren Termin: direkt nach der Buchung oder später über „Termin verwalten“ auf der Patientenseite.'),
-      h('a', {class: 'btn btn-primary btn-block', href: '/patient', 'data-fk': 'pp-start-portal'}, 'Zur Patientenseite')));
+      h('a', {class: 'btn btn-primary btn-block', href: pageUrl('/patient'), 'data-fk': 'pp-start-portal'}, 'Zur Patientenseite')));
 }
 
 // Bestehende Sitzung ohne Vorbereitung: erst fragen, dann anlegen (Q11).
@@ -1201,14 +1202,14 @@ function viewProblem() {
     h('p', {class: 'pp-lead-text'}, text),
     h('div', {class: 'pp-actions'},
       R.problem === 'fehler' ? btn({label: 'Erneut versuchen', variant: 'primary', block: true, fk: 'pp-problem-retry', onClick: () => enter(routeNow())}) : null,
-      h('a', {class: `btn${R.problem === 'fehler' ? '' : ' btn-primary'} btn-block`, href: '/patient', 'data-fk': 'pp-problem-portal'}, 'Zur Patientenseite'),
+      h('a', {class: `btn${R.problem === 'fehler' ? '' : ' btn-primary'} btn-block`, href: pageUrl('/patient'), 'data-fk': 'pp-problem-portal'}, 'Zur Patientenseite'),
       signedIn ? linkBtn({label: 'Abmelden', fk: 'pp-problem-logout', onClick: logoutAndLeave}) : null));
 }
 function viewSessionEnded() {
   return h('div', {class: 'pt-stack pp-lead', 'data-fk': 'pp-session-ended'},
     h('h1', {tabindex: '-1', class: 'pp-display'}, 'Ihre Sitzung ist beendet'),
     h('p', {class: 'pp-lead-text'}, 'Zum Schutz Ihrer Angaben wurden Sie abgemeldet. Auf diesem Gerät ist nichts mehr von Ihnen sichtbar.'),
-    h('div', {class: 'pp-actions'}, h('a', {class: 'btn btn-primary btn-block', href: '/patient', 'data-fk': 'pp-session-portal'}, 'Zur Patientenseite')));
+    h('div', {class: 'pp-actions'}, h('a', {class: 'btn btn-primary btn-block', href: pageUrl('/patient'), 'data-fk': 'pp-session-portal'}, 'Zur Patientenseite')));
 }
 // Sitzung abgelaufen (RT1-7): sagt, was geschehen ist, was erhalten bleibt und wie es weitergeht. Ein Rückweg je Art der Anmeldung.
 function viewExpired() {
@@ -1230,7 +1231,7 @@ function viewExpired() {
       attrs: {autocapitalize: 'characters', 'data-fk': 'pp-relogin-code', enterSubmits: true}}),
     K.birthField({id: 'pp-relogin-birth', label: 'Geburtsdatum der Person, für die der Termin ist', values: f.values, error: err('pp-relogin-birth')}),
     h('div', {class: 'pp-actions'}, btn({label: 'Wieder anmelden', variant: 'primary', type: 'submit', block: true, fk: 'pp-relogin', disabled: f.sending || null})));
-  const portalLogin = primary => h('a', {class: `btn${primary ? ' btn-primary' : ''} btn-block`, href: '/patient#/anmelden', 'data-fk': primary ? 'pp-relogin' : 'pp-relogin-account'}, primary ? 'Wieder anmelden' : 'Mit Konto oder Testkonto anmelden');
+  const portalLogin = primary => h('a', {class: `btn${primary ? ' btn-primary' : ''} btn-block`, href: pageUrl('/patient#/anmelden'), 'data-fk': primary ? 'pp-relogin' : 'pp-relogin-account'}, primary ? 'Wieder anmelden' : 'Mit Konto oder Testkonto anmelden');
   const way = x.way === 'testkonto' ? [h('p', {class: 'pt-hint', 'data-fk': 'pp-relogin-who'}, `Testkonto ${x.testAccount}`),
       h('div', {class: 'pp-actions'}, btn({label: 'Wieder anmelden', variant: 'primary', block: true, fk: 'pp-relogin', disabled: f.sending || null, onClick: () => relogin({testAccount: x.testAccount})}))]
     : x.way === 'demo' ? [h('div', {class: 'pp-actions'}, btn({label: 'Wieder anmelden', variant: 'primary', block: true, fk: 'pp-relogin', disabled: f.sending || null, onClick: () => relogin({patientId: x.patientId})}))]
@@ -1243,7 +1244,7 @@ function viewExpired() {
       : 'Was schon gespeichert war, ist nicht verloren. Nach dem Anmelden können Sie weitermachen.'),
     f.error ? notice({tone: 'danger', role: 'alert', fk: 'pp-relogin-error', focusable: true, title: 'Das hat nicht geklappt.', text: f.error}) : null,
     ...way,
-    h('div', {class: 'pp-quiet-links'}, h('a', {class: 'btn-link', href: '/patient', 'data-fk': 'pp-expired-portal'}, 'Zur Patientenseite')));
+    h('div', {class: 'pp-quiet-links'}, h('a', {class: 'btn-link', href: pageUrl('/patient'), 'data-fk': 'pp-expired-portal'}, 'Zur Patientenseite')));
 }
 // Testmodus (T12-3, Baustein B): Bestätigung vor dem ersten Schritt – nur erfundene Angaben.
 function viewAck() {
@@ -2067,8 +2068,8 @@ function viewDone() {
       h('a', {class: `btn ${urgent ? '' : 'btn-primary '}btn-block`, href: myAppointmentHref(), 'data-fk': 'pp-to-appointment'}, 'Zu meinem Termin'),
       h('div', {class: 'pp-quiet-links gz-quiet'},
         ways.includes('ergaenzen') ? linkBtn({label: 'Angaben ergänzen oder korrigieren', fk: 'pp-reopen', onClick: reopen}) : null,
-        ways.includes('unterlagen') ? h('a', {class: 'btn-link', href: '/patient#/anliegen/unterlagen/neu', 'data-fk': 'pp-upload'}, 'Unterlagen senden') : null,
-        ways.includes('frage') ? h('a', {class: 'btn-link', href: '/patient#/bereich/frage', 'data-fk': 'pp-question'}, 'Frage an die Praxis') : null,
+        ways.includes('unterlagen') ? h('a', {class: 'btn-link', href: pageUrl('/patient#/anliegen/unterlagen/neu'), 'data-fk': 'pp-upload'}, 'Unterlagen senden') : null,
+        ways.includes('frage') ? h('a', {class: 'btn-link', href: pageUrl('/patient#/bereich/frage'), 'data-fk': 'pp-question'}, 'Frage an die Praxis') : null,
         linkBtn({label: R.state?.patient?.guest ? 'Termin auf diesem Gerät schließen' : 'Abmelden', fk: 'pp-logout', onClick: logoutAndLeave})),
       h('p', {class: 'pt-hint'}, R.state?.patient?.guest ? 'Auf einem gemeinsam genutzten Gerät bitte schließen.' : 'Auf einem gemeinsam genutzten Gerät bitte abmelden.')));
 }
@@ -2216,7 +2217,7 @@ function paintChrome(view) {
   if (actions) {
     const inFlow = view.matches?.('[data-fk="pp-dialog"], [data-fk="pp-form"]');
     actions.replaceChildren(inFlow ? btn({label: 'Pause', fk: 'pp-pause', iconName: 'pause', onClick: pause})
-      : h('a', {class: 'pt-head-link', href: intake() ? myAppointmentHref() : '/patient', 'data-fk': 'pp-head-link'}, intake() ? 'Mein Termin' : 'Startseite'));
+      : h('a', {class: 'pt-head-link', href: intake() ? myAppointmentHref() : pageUrl('/patient'), 'data-fk': 'pp-head-link'}, intake() ? 'Mein Termin' : 'Startseite'));
   }
   const foot = document.getElementById('pt-foot');
   if (foot && s) {
@@ -2224,7 +2225,7 @@ function paintChrome(view) {
     foot.replaceChildren(
       h('p', null, practice?.address ? `${String(practice.name ?? 'Gelenkzentrum Jena').replace(/\s*\(Demo\)/, '')} · ${practice.address}` : 'Gelenkzentrum Jena'),
       h('p', null, 'Testversion mit erfundenen Personen. Keine echte Terminvergabe, kein Versand.'),
-      h('p', null, h('a', {class: 'btn-link', href: '/patient#/ueber', 'data-fk': 'gz-about-link'}, 'Über diese Testversion')),
+      h('p', null, h('a', {class: 'btn-link', href: pageUrl('/patient#/ueber'), 'data-fk': 'gz-about-link'}, 'Über diese Testversion')),
       demoResetLink(s.testRun));
   }
   const heading = view.dataset?.title ?? view.querySelector?.('h1')?.textContent ?? null;

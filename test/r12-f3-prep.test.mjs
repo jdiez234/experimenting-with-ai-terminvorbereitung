@@ -59,7 +59,7 @@ test('RT1-5: neuer Testlauf wird im offenen Fenster erkannt (Kennung des Testlau
   assert.match(PREP, /api\.run\?\.\(\)/);
   assert.match(PREP, /addEventListener\('visibilitychange'[\s\S]{0,400}addEventListener\('pageshow'[\s\S]{0,200}addEventListener\('focus'/);
   const newRun = /function newRun\(\) \{[\s\S]*?\n\}/.exec(PREP)[0];
-  assert.match(newRun, /sessionStorage\.clear\(\)[\s\S]*location\.replace\('\/patient\?neu=1'\)/);
+  assert.match(newRun, /sessionStorage\.clear\(\)[\s\S]*location\.replace\(pageUrl\('\/patient\?neu=1'\)\)/);
   // Startlink „?neu=1“ leert den Fensterspeicher vor dem ersten Rendern.
   assert.match(PREP, /get\('neu'\) === '1'[\s\S]{0,200}sessionStorage\.clear\(\)/);
   // Netzaufrufe nur über api.mjs.
