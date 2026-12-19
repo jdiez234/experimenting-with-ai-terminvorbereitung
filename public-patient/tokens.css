@@ -1,0 +1,177 @@
+/* Gestaltungssystem „Ruhige Hand“ der Patientenseite (docs/R12-DESIGN-RICHTUNG.md, Abschnitt 3.1). Gemeinsame Basis für
+   /patient (patient.css) und /patient/vorbereitung (prep.css). Nur hier stehen Farbwerte; alle anderen Dateien nutzen Tokens.
+   Hell ist Vorgabe, dunkel folgt dem System (prefers-color-scheme). Alle Textpaare sind mit der WCAG-Formel gerechnet (≥ 4,5:1,
+   Ränder von Bedienelementen ≥ 3:1). Schrift: nur die lokalen Lato-Schnitte 400 und 700. */
+
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap; src: url("/lato-regular.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap; src: url("/lato-700.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+
+  /* Flächen und Text */
+  --bg: #F4F7FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F6;
+  --ink: #1B2733;
+  --ink-2: #52636F;
+  --line: rgba(27, 39, 51, .14);
+  --line-strong: #6B7C8D;
+
+  /* Marke */
+  --petrol: #005FB7;
+  --petrol-dark: #004A8F;
+  --petrol-tint: #E4EEF9;
+  --on-petrol: #FFFFFF;
+  /* Fläche der Hauptaktion: hell die Markenfarbe; im Dunklen eine Stufe ruhiger, damit der Knopf nicht die hellste Fläche der Seite ist. */
+  --action: #005FB7;
+  --action-hover: #004A8F;
+  --cyan: #00BFE7;
+  --cyan-dark: #007A99;
+
+  /* Zustände: Grün = erledigt, Ocker = bitte beachten, Rot = nur Fehler und Warnzeichen */
+  --ok: #1B6B45;
+  --ok-tint: #E5F4EC;
+  --ochre: #956017;
+  --ochre-dark: #6F4609;
+  --ochre-tint: #F7EEDB;
+  --red: #A32F39;
+  --red-dark: #84222C;
+  --red-tint: #F8E7E8;
+  --on-red: #FFFFFF;
+  --focus: #005FB7;
+  --focus-inner: #FFFFFF;
+  --backdrop: rgba(27, 39, 51, .55);
+  --inverse: #1B2733;
+  --on-inverse: #FFFFFF;
+  --paper: #FFFFFF;
+
+  /* Körperfigur, Markierung, Zonen (keine festen Farbwerte in den Komponenten). Die Schmerzmarke ist nicht rot. */
+  --figure-fill: #DCE5EF;
+  --figure-line: #66788A;
+  --figure-limb: #C7D4E2;
+  --figure-detail: #4A5B6C;
+  --mark: #005FB7;
+  --mark-ring: #00A3C7;
+  --mark-fill: rgba(0, 95, 183, .14);
+  --mark-on: #FFFFFF;
+  --zone-fill: rgba(0, 95, 183, .05);
+  --zone-fill-hover: rgba(0, 95, 183, .16);
+  --zone-fill-strong: rgba(0, 95, 183, .8);
+  --zone-radiate: rgba(0, 191, 231, .45);
+
+  /* Typografie: sieben Rollen (rem, damit Textvergrößerung greift) */
+  --font: "Lato", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --t-display: clamp(1.875rem, 1.4rem + 2.2vw, 2.75rem);
+  --t-title: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+  --t-section: 1.25rem;
+  --t-strong: 1.125rem;
+  --t-body: 1.125rem;
+  --t-small: 1rem;
+  --t-label: .875rem;
+  --lh-display: 1.15;
+  --lh-title: 1.25;
+  --lh-body: 1.55;
+  --measure: 34em;
+
+  /* Abstände im 4er-Raster */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --gutter: 20px;
+
+  /* Radien: Felder, Bedienelemente, Karten, Pillen */
+  --r-s: 8px; --r-m: 14px; --r-l: 22px; --r-full: 999px;
+
+  /* Höhen */
+  --e-1: 0 1px 2px rgba(27, 39, 51, .06), 0 1px 1px rgba(27, 39, 51, .04);
+  --e-2: 0 6px 16px -6px rgba(27, 39, 51, .16), 0 2px 4px rgba(27, 39, 51, .06);
+  --e-3: 0 18px 40px -12px rgba(27, 39, 51, .28);
+  --card-border: transparent;
+
+  /* Bewegung */
+  --d-1: 120ms; --d-2: 220ms; --d-3: 360ms; --d-4: 700ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Maße */
+  --target: 56px;
+  --target-min: 48px;
+  --bar-h: 88px;
+  --col: 640px;
+
+  /* Bisherige Namen bleiben gültig (patient.css, prep.css vor Runde 12). */
+  --deco-line: var(--line);
+  --radius: var(--r-m);
+}
+@media (max-width: 359px) { :root { --gutter: 16px; } }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1822;
+    --surface: #18232F;
+    --surface-2: #1F2C3A;
+    --ink: #E8EEF5;
+    --ink-2: #A9B8C8;
+    --line: rgba(232, 238, 245, .14);
+    --line-strong: #6F8296;
+    --petrol: #6DB3F7;
+    --petrol-dark: #8CC4FF;
+    --petrol-tint: #12304F;
+    --on-petrol: #06121E;
+    --action: #4F9CE8;
+    --action-hover: #6DB3F7;
+    --cyan: #00BFE7;
+    --cyan-dark: #5FD6F2;
+    --ok: #8FD9B0;
+    --ok-tint: #12301F;
+    --ochre: #D9A441;
+    --ochre-dark: #F0C987;
+    --ochre-tint: #33270F;
+    --red: #FF8A93;
+    --red-dark: #FFB3B8;
+    --red-tint: #3A161A;
+    --on-red: #2A0A0E;
+    --focus: #8CC4FF;
+    --focus-inner: #0F1822;
+    --backdrop: rgba(4, 9, 14, .7);
+    --inverse: #E8EEF5;
+    --on-inverse: #0F1822;
+    --figure-fill: #2A3A4C;
+    --figure-line: #8FA3B8;
+    --figure-limb: #34465A;
+    --figure-detail: #A9B8C8;
+    --mark: #6DB3F7;
+    --mark-ring: #00BFE7;
+    --mark-fill: rgba(109, 179, 247, .2);
+    --mark-on: #06121E;
+    --zone-fill: rgba(109, 179, 247, .08);
+    --zone-fill-hover: rgba(109, 179, 247, .22);
+    --zone-fill-strong: rgba(109, 179, 247, .85);
+    --zone-radiate: rgba(0, 191, 231, .4);
+    --e-1: none;
+    --e-2: 0 6px 18px -6px rgba(0, 0, 0, .5);
+    --e-3: 0 18px 40px -12px rgba(0, 0, 0, .7);
+    --card-border: var(--line);
+  }
+}
+
+/* Mehr Kontrast gewünscht: dekorative Linien werden tragend, Sekundärtext wird Text. */
+@media (prefers-contrast: more) {
+  :root { --line: var(--line-strong); --ink-2: var(--ink); --card-border: var(--line-strong); }
+}
+
+/* Kontrastmodus des Systems: Systemfarben, keine Schatten; Komponenten setzen Rahmen und Zeichen selbst (patient.css). */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas; --surface: Canvas; --surface-2: Canvas; --ink: CanvasText; --ink-2: CanvasText; --line: CanvasText; --line-strong: CanvasText;
+    --petrol: Highlight; --action: Highlight; --action-hover: Highlight; --petrol-dark: LinkText; --petrol-tint: Canvas; --on-petrol: HighlightText; --cyan: Highlight;
+    --ok: CanvasText; --ok-tint: Canvas; --ochre: CanvasText; --ochre-dark: CanvasText; --ochre-tint: Canvas;
+    --red: CanvasText; --red-dark: CanvasText; --red-tint: Canvas; --on-red: Canvas; --focus: Highlight; --focus-inner: Canvas;
+    --figure-fill: Canvas; --figure-line: CanvasText; --figure-limb: CanvasText; --figure-detail: CanvasText;
+    --mark: Highlight; --mark-ring: Highlight; --mark-fill: Canvas; --mark-on: HighlightText;
+    --e-1: none; --e-2: none; --e-3: none; --card-border: CanvasText;
+  }
+}
+
+/* Bewegung abschaltbar: Dauern 0, nichts verschiebt sich (zusätzlich zur globalen Regel in patient.css). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-1: 0ms; --d-2: 0ms; --d-3: 0ms; --d-4: 0ms; }
+}

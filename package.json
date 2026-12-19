@@ -1,0 +1,16 @@
+{
+  "name": "experimenting-with-ai-terminvorbereitung",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kursversion: Patiententeil der Terminvorbereitung eines KI-gebauten Praxisprototyps (nur erfundene Daten)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "reset": "node scripts/reset.mjs",
+    "check:browser": "node scripts/browser/journey-check.mjs"
+  }
+}

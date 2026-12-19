@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#18232F">
+  <link rel="icon" href="data:,">
+  <title>Termin vorbereiten – Gelenkzentrum Jena</title>
+  <link rel="stylesheet" href="/patient/tokens.css">
+  <link rel="stylesheet" href="/patient/patient.css">
+  <link rel="stylesheet" href="/patient/prep.css">
+  <script type="module" src="/patient/prep.mjs"></script>
+</head>
+<body class="pp-page">
+  <a class="skip-link" href="#main">Zum Inhalt</a>
+  <div id="app">
+    <!-- Seitenrahmen wie /patient (index.html, Paket B): Hinweisband nur im Testmodus (GZJ_TEST_MODE=1), sonst die Marke „Testversion“ am Logo;
+         dieselbe Notfallzeile im selben Wortlaut. prep.mjs (paintChrome) setzt Band, Marke, Kopfaktion und Fuß. -->
+    <aside class="gz-testband" id="gz-testband" data-fk="gz-testband" aria-label="Hinweis zur Testumgebung" hidden><p></p></aside>
+    <p class="gz-offline gz-noprint" id="gz-offline" data-fk="gz-offline" role="status" hidden>Keine Verbindung. Ihre Eingaben bleiben auf dieser Seite stehen.</p>
+    <header class="pt-head">
+      <div class="pt-head-inner">
+        <a class="pt-brand" href="/patient" aria-label="Gelenkzentrum Jena – zur Patientenseite">
+          <span class="pt-brand-mark"><img src="/logo.png" alt="" width="349" height="48"></span>
+          <span class="pt-brand-text" aria-hidden="true"><span class="pt-brand-name">Gelenkzentrum Jena</span><span class="pt-brand-sub">Kooperation der Orthopädie &amp; Unfallchirurgie</span></span>
+          <span class="pt-brand-tag" id="gz-brand-tag" data-fk="gz-brand-tag">Testversion</span>
+        </a>
+        <div id="pt-head-actions"><a class="pt-head-link" href="/patient">Startseite</a></div>
+      </div>
+    </header>
+    <div class="pt-urgent" data-fk="pt-urgent" role="note" aria-label="Notfallnummern">
+      <p class="pt-urgent-inner"><span class="pt-urgent-group"><strong>Notfall:</strong> <a href="tel:112" class="pt-nowrap" aria-label="Notruf 112">112</a></span> <span class="pt-urgent-group"><span><span class="gz-wide-only">ärztlicher </span>Bereitschaft<span class="gz-wide-only">sdienst</span>:</span> <a href="tel:116117" class="pt-nowrap" aria-label="Ärztlicher Bereitschaftsdienst 116 117">116 117</a></span></p>
+    </div>
+    <main id="main" class="pt-main" tabindex="-1">
+      <noscript><p>Diese Seite braucht JavaScript.</p></noscript>
+      <div class="gz-skel" data-fk="gz-loading"><span></span><span></span><span></span><span></span><p class="sr-only" role="status">Die Seite wird geladen …</p></div>
+    </main>
+    <footer class="pt-foot"><div class="pt-foot-inner" id="pt-foot"><p>Gelenkzentrum Jena</p><p>Testversion mit erfundenen Personen. Keine echte Terminvergabe, kein Versand.</p></div></footer>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

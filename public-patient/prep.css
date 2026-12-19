@@ -1,0 +1,292 @@
+/* Terminvorbereitung im Gestaltungssystem „Ruhige Hand“ (Runde 12, docs/R12-DESIGN-RICHTUNG.md). Ergänzt tokens.css (Farben, Schrift,
+   Abstände, Bewegung) und patient.css (Knöpfe, Antwortkacheln, Hinweise, Terminkarte, Gelenklinie) um das, was nur die Vorbereitung hat:
+   Begleiterzeichen, Frage als Überschrift, Speicherzeile, Prüfseite, Abschluss. Keine eigenen Farbwerte – nur Tokens (hell, dunkel,
+   Kontrastmodus und reduzierte Bewegung kommen aus tokens.css). Rot nur für Fehler und Warnzeichen. */
+
+/* ---------------------------------------------------------------- Seitenrahmen */
+.pp-page #pt-head-actions .btn { min-height: var(--target-min); padding: 8px 14px; font-size: var(--t-small); white-space: nowrap; }
+/* overflow-x: clip – der Schrittwechsel verschiebt Inhalte kurz um 12 px; das darf nie eine horizontale Überbreite erzeugen (kein Scrollcontainer, Haften bleibt). */
+.pp-page .pt-main { gap: var(--s-5); overflow-x: clip; }
+/* Eskalationsseiten: keine feste Notfallzeile mit 116 117 neben einer Seite, die 112 oder die Notaufnahme nennt. */
+.pp-escalated .pt-urgent { display: none; }
+@media (max-width: 479px) { .pp-wide-only { display: none; } }
+
+/* Einstieg, Sackgassen, Abschluss: ein Gedanke, groß gesetzt. */
+/* RD1-30: Rahmenseiten (Willkommen, Pause, Sackgassen) in der Größe einer Seitenüberschrift wie auf /patient; groß nur der Abschluss und die
+   dringende Einstufung – die zwei Momente, die tragen müssen. */
+.pp-display { font-size: var(--t-title); line-height: var(--lh-title); letter-spacing: -.005em; text-wrap: balance; }
+.pp-done .pp-display, [data-fk="pp-urgent"] .pp-display { font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; }
+/* Programmatisch fokussierte Überschriften (nach dem Schrittwechsel) tragen keinen Rahmen wie ein Eingabefeld (RD1-15). */
+.pp-page h1[tabindex="-1"]:focus, .pp-page h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+.pp-lead { gap: var(--s-4); }
+.pp-lead-text { max-width: var(--measure); }
+.pp-actions { display: grid; gap: var(--s-3); justify-items: start; width: 100%; }
+.pp-actions .btn-block { width: 100%; }
+.pp-quiet-links { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+.pp-quiet-links .btn-link { font-weight: 400; }
+/* Stille Wege als Links: dieselbe Trefferfläche wie die Knöpfe (mindestens 48 px hoch). */
+.pp-page a.btn-link { display: inline-flex; align-items: center; min-height: var(--target-min); }
+.pp-appt-plain { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Begleiter: Zeichen statt Gesicht, Text ohne Sprechblase */
+.pc-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Volles Kennzeichen (Einstieg): zwei gewollte Zeilen neben dem Zeichen statt eines zufälligen Umbruchs (RD1-30). */
+.pc-name-stack { display: grid; gap: 1px; min-width: 0; }
+.pc-name-note { font-size: var(--t-small); line-height: 1.3; color: var(--ink-2); }
+.pc-avatar { flex: none; width: 2.5rem; height: 2.5rem; }
+.pc-avatar-bg { fill: var(--petrol-tint); }
+.pc-avatar-line { fill: none; stroke: var(--petrol); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pc-avatar-dot { fill: var(--cyan); stroke: var(--petrol-tint); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform var(--d-2) var(--ease); }
+.pc-avatar.is-speaking .pc-avatar-dot { transform: scale(1.35); }
+.pc-name { font-size: var(--t-label); line-height: 1.3; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); overflow-wrap: normal; }
+.pc-wrap, .pc-plain { display: grid; gap: var(--s-2); }
+.pc-text { font-size: var(--t-section); line-height: 1.3; font-weight: 700; color: var(--ink); max-width: var(--measure); }
+.pc-sub { color: var(--ink-2); max-width: var(--measure); }
+.pc-text, .pc-sub, .pp-progress-line, .pp-qtitle { overflow-wrap: break-word; hyphens: manual; }
+.pc-text:focus { outline: none; }
+h1.pc-text { margin: 0; }
+p.pc-text:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-s); }
+
+/* ---------------------------------------------------------------- Gespräch: Fortschritt, Bezug, Frage */
+.pp-shell { display: grid; gap: var(--s-5); min-width: 0; }
+.pp-task { gap: var(--s-4); min-width: 0; }
+/* Kopf der Aufgabe: die Gelenklinie über die ganze Breite, darunter links „Schritt x von 6 · noch etwa n Minuten“, rechts „Einstellungen“. */
+.pp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-3); row-gap: 0; }
+.pp-head > .pp-progress { display: contents; }
+.pp-head .pp-steps { grid-column: 1 / -1; }
+.pp-head > .pp-toolbar { grid-column: 2; }
+.pp-head:has(.pp-settings[open]) > .pp-toolbar { grid-column: 1 / -1; }
+.pp-progress { gap: var(--s-2); }
+/* RD1-9: dieselbe Schrittzeile wie auf /patient (gz-progress-text: klein, Versalien, Sekundärfarbe) – „Schritt 4 von 6 · Ihre Beschwerden“; die Restzeit
+   folgt ruhig in Normalschrift. */
+.pp-progress-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+@media (max-width: 479px) { .pp-step-name { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.pp-progress-line .pp-left { font-weight: 400; letter-spacing: 0; text-transform: none; font-size: var(--t-small); }
+.pp-left { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Das Stück hinter dem aktuellen Punkt füllt sich je Bildschirm des Abschnitts (--f von 0 bis 1). */
+/* RD1-9 (d): die offene Strecke ist leichter als die erledigte (2 px, --line); erledigt bleibt 4 px in der Markenfarbe. */
+.pp-steps li:not(.is-done):not(.is-now)::before { height: 2px; background: var(--line); }
+.pp-steps li.is-now + li::before { height: 4px; background: linear-gradient(90deg, var(--petrol) calc(var(--f, 0) * 100%), var(--line) calc(var(--f, 0) * 100%)); }
+/* Gespeichert: der aktuelle Punkt pulsiert einmal (Bewegungsmuster 3). */
+@media (prefers-reduced-motion: no-preference) {
+  .pp-steps li.is-saved::after { animation: pp-pulse var(--d-3) var(--ease) 1; }
+}
+@keyframes pp-pulse { 50% { transform: scale(1.3); } }
+
+.pp-toolbar { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: flex-end; }
+.pp-settings { margin-left: auto; }
+.pp-settings > summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 4px; color: var(--petrol-dark); font-size: var(--t-small); text-decoration: underline; text-underline-offset: 3px; border-radius: var(--r-s); }
+.pp-settings > summary::-webkit-details-marker { display: none; }
+.pp-settings[open] > summary { font-weight: 700; }
+.pp-settings-body { display: flex; flex-wrap: wrap; gap: var(--s-3); padding: var(--s-2) 0 var(--s-3); justify-content: flex-end; }
+.pp-seg { display: inline-flex; flex-wrap: wrap; gap: var(--s-2); }
+.pp-voice[disabled] { border-style: dashed; }
+
+/* Bezug („Ihr rechtes Knie“) als Dachzeile in Sekundärfarbe, die Frage ist die Überschrift (h1) in der Größe einer Seitenüberschrift. */
+.pp-qtitle { font-size: var(--t-strong); line-height: 1.4; color: var(--ink-2); font-weight: 700; letter-spacing: 0; margin: 0 0 calc(-1 * var(--s-2)); }
+.pp-shell .pc-text { font-size: var(--t-title); line-height: var(--lh-title); letter-spacing: -.005em; text-wrap: balance; }
+
+/* Antworten stehen ohne Außenkarte direkt auf dem Grund (keine Karte in der Karte). */
+.pp-page .pp-answer { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+.pp-screen { display: grid; gap: var(--s-5); }
+.pp-screen-item + .pp-screen-item { border-top: 1px solid var(--line); padding-top: var(--s-5); }
+.pp-map { display: grid; gap: var(--s-4); }
+.pp-suggested { color: var(--ink); }
+/* Vergrößerte Ansicht ohne Kartenrand (RD1-11): die getönte Zeichenfläche trägt, nicht ein Rahmen darum. */
+.pp-page .pp-map .pt-region { border: 0; background: none; padding: 0; margin: 0; border-radius: 0; }
+/* „+ Weitere Stelle hinzufügen“ als ruhiger Nebenknopf in voller Breite statt eines einzelnen Links. */
+.pp-page .pp-further .btn-link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--target-min); padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-m);
+  background: var(--surface); color: var(--ink); font-weight: 700; text-decoration: none; }
+/* Schmerzstärke 0–10 (RD1-16, RP1-22): Zahl mittig ohne Kreis, gewählt = gefüllt; zwei bündige Reihen 0–5 und 6–10 (die 10 nimmt zwei Spalten). */
+.pp-page .pt-choices--scale .pt-choice { position: relative; min-height: var(--target-min); padding: 0; }
+.pp-page .pt-choices--scale .pt-choice:has(input:checked) { padding: 0; background: var(--action, var(--petrol)); border-color: var(--action, var(--petrol)); color: var(--on-petrol); }
+.pp-page .pt-choices--scale .pt-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pp-page .pt-choices--scale .pt-choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pp-page .pt-choices--scale .pt-choice > span { font-size: var(--t-strong); }
+/* R12 Prüfschleife 2 (RD1-16): schmal drei bündige Reihen 0 | 1–5 | 6–10. Die 0 trägt ihr Wort selbst, alle Zahlen sind gleich breit;
+   unter der Reihe 6–10 steht nur noch die Erklärung der 10 (rechts, unter der 10). */
+@media (max-width: 599px) {
+  .pp-page .pt-choices--scale { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pp-page .pt-choices--scale .pt-choice:first-child { grid-column: 1 / -1; }
+  .pp-page .pt-choices--scale .pt-choice:first-child > span::after { content: " = keine"; font-weight: 400; }
+  .pp-page .pt-scale-ends { justify-content: flex-end; }
+  .pp-page .pt-scale-ends > span:first-child { display: none; }
+}
+@media (forced-colors: active) { .pp-page .pt-choices--scale .pt-choice:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } }
+/* „+ Weitere Stelle“ steht ohne eigene Karte unter der Karte (RD1-11: Ruhe durch Fläche, nicht durch Rahmen). */
+.pp-further { display: grid; gap: var(--s-3); }
+.pp-page .pp-answer fieldset, .pp-page .pp-further fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* RP1-10: aus der Buchung übernommene Antwort – eine ruhige Zeile mit „Ändern“, keine Frage. */
+.pp-carried { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-m); background: var(--surface-2, var(--petrol-tint)); color: var(--ink); }
+.pp-carried .btn-link { font-weight: 700; }
+/* Tastaturhinweis an der Figur (T12-8): nur bei Tastaturfokus sichtbar, nicht bei Maus oder Finger. */
+.pp-keyhint { display: none; position: sticky; bottom: calc(var(--bar-h) + var(--s-2)); z-index: 2; margin-top: var(--s-2); padding: 8px 12px; border-radius: var(--r-s); background: var(--petrol-tint); color: var(--petrol-dark); font-size: var(--t-small); box-shadow: var(--e-1); }
+.pp-keyfigure:has(:focus-visible) + .pp-keyhint, .pp-keyfigure:focus-visible + .pp-keyhint { display: block; }
+
+/* Ein-Tipp-Antworten („Nein, heute nichts davon“, „Nichts davon“, Themen des Sicherheitsblocks): dieselbe Antwortkachel wie .pt-choice. */
+.pp-modecards { display: grid; gap: var(--s-3); }
+.pp-modecard { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; text-align: left; width: 100%; min-height: var(--target); padding: 12px 14px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-m); cursor: pointer; line-height: 1.35; }
+.pp-modecard::before { content: ""; grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-top: 1px; width: 24px; height: 24px; border-radius: var(--r-full); border: 2px solid var(--line-strong); background: var(--surface); }
+/* Mehrfachauswahl (Themen des Sicherheitsblocks): Kästchen statt Kreis. */
+[data-fk="pp-safety-pick"] .pp-modecard::before { border-radius: 6px; }
+.pp-modecard strong { grid-column: 2; grid-row: 1; font-size: var(--t-strong); font-weight: 700; }
+.pp-modecard span { grid-column: 2; grid-row: 2; font-size: var(--t-small); color: var(--ink-2); }
+.pp-modecard strong:only-child { grid-row: 1 / span 2; align-self: center; }
+.pp-modecard.is-chosen { border: 2px solid var(--petrol); padding: 11px 13px; background: var(--petrol-tint); }
+.pp-modecard.is-chosen span { color: var(--ink); }
+/* Gewählt hat immer ein Zeichen (Häkchen), nie nur Farbe. */
+/* RD2-11: Einzelauswahl = Punkt im Ring (wie .pt-choice input[type=radio]); das Häkchen bleibt der Mehrfachauswahl (Sicherheits-Kacheln) vorbehalten. */
+.pp-modecard.is-chosen::before { border-color: var(--petrol); background: var(--surface); box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 12px var(--petrol); }
+[data-fk="pp-safety-pick"] .pp-modecard.is-chosen::before { background: var(--petrol); box-shadow: none; }
+.pp-modecard.is-chosen::after { content: none; }
+[data-fk="pp-safety-pick"] .pp-modecard.is-chosen::after { content: ""; grid-column: 1; grid-row: 1 / span 2; align-self: start; justify-self: center; margin-top: 5px; width: 7px; height: 12px; border: solid var(--on-petrol); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.pp-modecard:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pp-modecard:active { transform: scale(.98); }
+@media (hover: hover) { .pp-modecard:hover:not(.is-chosen) { border-color: var(--petrol); box-shadow: var(--e-1); } }
+@media (prefers-reduced-motion: no-preference) { .pp-modecard, .pt-choice { transition: background-color var(--d-2) var(--ease), border-color var(--d-1) var(--ease), transform var(--d-1) var(--ease); } }
+.pp-modecard--unknown strong { font-weight: 400; }
+.pp-modes .pt-choices { gap: var(--s-2); }
+.pp-moderow > span { font-weight: 400; }
+.pp-sameas { margin: 0; }
+.pp-prefilled { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.pt-choice-hint { display: block; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+.pt-urgent-header { font-weight: 700; margin: 0 0 var(--s-2); }
+.pt-urgent-footer { font-weight: 700; margin: var(--s-3) 0 0; }
+/* Mehrspaltig nur, wenn die Antworten einzeilig bleiben: in der Vorbereitung breitere Spalten (höchstens zwei in der 640-px-Spalte). */
+@media (min-width: 480px) { .pp-answer .pt-choices--row, .pp-group .pt-choices--row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); } }
+/* Ein Ausweichknopf mit längerem Text: eigene Zeile statt schmaler Zelle. */
+.pp-answer .pt-choices--row .pt-choice--unknown, .pp-group .pt-choices--row .pt-choice--unknown { grid-column: 1 / -1; flex-basis: 100%; }
+
+/* Die Frage steht als Überschrift; die gleichlautende Feldbeschriftung bleibt für Bildschirmleser. */
+.pp-answer--asked > .pt-field > fieldset > legend.pt-label, .pp-answer--asked > .pt-field > label.pt-label,
+.pp-screen-item--asked > .pt-field > fieldset > legend.pt-label, .pp-screen-item--asked > .pt-stack-sm > .pt-field > fieldset > legend.pt-label,
+.pp-answer--asked > .pt-stack-sm > .pt-field > fieldset > legend.pt-label, .pp-answer--lead .pp-lead-q,
+.pp-recheck .pt-field > fieldset > legend.pt-label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Speicherzeile (T12-6, T12-11): sagt, was gilt – mit Zeichen und Wort, nie nur Farbe. */
+.pp-saved { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--t-small); color: var(--ink-2); }
+.pp-saved-mark { flex: none; width: 18px; height: 18px; border-radius: var(--r-full); border: 2px solid currentColor; position: relative; }
+.pp-saved.is-ok { color: var(--ok); }
+.pp-saved.is-ok .pp-saved-mark::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pp-saved.is-busy .pp-saved-mark { border-style: dotted; }
+.pp-saved.is-error { color: var(--red-dark); font-weight: 700; }
+.pp-saved.is-error .pp-saved-mark { border-style: solid; }
+.pp-saved.is-error .pp-saved-mark::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 700; }
+/* RD1-23: die stillen Wege unter der Aufgabe in einer Größe und einer Zeile (links Überspringen/Begleiter, rechts Einstellungen). */
+.pp-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); font-size: var(--t-small); }
+.pp-links .btn-link, .pp-links .pp-settings > summary { font-size: var(--t-small); padding-inline: 0; }
+.pp-links > .pp-toolbar { margin-left: auto; }
+.pp-links:has(.pp-settings[open]) > .pp-toolbar { flex-basis: 100%; }
+.pp-links:has(.pp-settings[open]) .pp-settings-body { justify-content: flex-start; }
+.pp-links .btn-link { font-weight: 400; }
+
+/* Schrittwechsel: der neue Bildschirm kommt 12 px aus der Gehrichtung und blendet ein (Bewegungsmuster 2). Bewegt werden nur die Inhalte, nie der
+   Rahmen mit der haftenden Aktionsleiste – ein verschobener Rahmen verrückt die Leiste und damit das Ziel unter dem Finger. */
+@media (prefers-reduced-motion: no-preference) {
+  .pp-enter.is-forward > :not(.pt-bar):not(.pp-task):not(.gz-aside), .pp-enter.is-forward > .pp-task > :not(.pt-bar):not(.pp-progress) { animation: pp-in-forward var(--d-3) var(--ease) both; }
+  .pp-enter.is-back > :not(.pt-bar):not(.pp-task):not(.gz-aside), .pp-enter.is-back > .pp-task > :not(.pt-bar):not(.pp-progress) { animation: pp-in-back var(--d-3) var(--ease) both; }
+}
+@keyframes pp-in-forward { from { opacity: 0; transform: translateX(12px); } }
+@keyframes pp-in-back { from { opacity: 0; transform: translateX(-12px); } }
+
+/* ---------------------------------------------------------------- Formular */
+.pp-group { display: grid; gap: var(--s-4); }
+.pp-group h2 { font-size: var(--t-section); }
+.pp-item { display: grid; gap: var(--s-1); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.pp-group h2 + .pp-item { border-top: 0; padding-top: 0; }
+
+/* ---------------------------------------------------------------- Prüfen */
+.pp-sum { gap: var(--s-2); }
+.pp-sum h2 { font-size: var(--t-strong); }
+.pp-sum-lines { display: grid; }
+.pp-sum-lines li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); border-bottom: 1px solid var(--line); }
+.pp-sum-lines li:last-child { border-bottom: 0; }
+.pp-sum-lines li > span { min-width: 0; }
+.pp-sum-lines .btn-link { flex: none; white-space: nowrap; overflow-wrap: normal; font-weight: 400; }
+/* „Weiß nicht“ und Übersprungenes: ruhiger gesetzt, mit Wort gekennzeichnet (keine Kursive als Zustand). */
+.pp-sum-line.is-unbekannt span, .pp-sum-line.is-uebersprungen span, .pp-sum-line.is-schwer_zu_beschreiben span { color: var(--ink-2); }
+.pp-figures { display: flex; gap: var(--s-3); justify-content: center; }
+.pp-figures figure { margin: 0; text-align: center; max-width: 150px; }
+.pp-figures figcaption { font-size: var(--t-small); color: var(--ink-2); }
+.pp-figure { width: 110px; height: auto; }
+/* Markierung: blau mit hellem Rand, die Hauptbeschwerde gefüllt – nicht rot (Rot bleibt Fehlern und Warnzeichen). */
+.pp-mark { fill: var(--surface); stroke: var(--mark); stroke-width: 1.6; }
+.pp-mark.is-main { fill: var(--mark); stroke: var(--mark-ring); }
+.pp-mark-n { font: 700 10px var(--font); fill: var(--petrol-dark); }
+.pp-mark-halo { fill: none; stroke: var(--mark-ring); stroke-width: 1.4; opacity: .7; }
+.pp-mark.is-main + .pp-mark-n { fill: var(--mark-on); }
+.pp-open > summary { font-weight: 700; color: var(--petrol-dark); }
+.pp-deep-offer { display: grid; gap: var(--s-2); }
+.pp-deep-offer p { margin: 0; color: var(--ink-2); }
+.pp-recheck { border-left: 4px solid var(--ochre); }
+.pp-recheck h2 { font-size: var(--t-strong); margin: 0 0 var(--s-2); }
+
+/* ---------------------------------------------------------------- Warnzeichen: nur hier trägt eine Fläche Rot */
+/* R12 Prüfschleife 2 (RD1-4, RD1-8): Die Eskalation ist der gemeinsame Baustein .gz-urgent (patient.css). Hier nur die Aktionen darunter. */
+.pp-urgent-actions { display: grid; gap: var(--s-3); justify-items: start; }
+.pp-urgent-actions .btn { width: 100%; }
+.pp-done .pp-esc-panel .gz-display { font-size: var(--t-title); line-height: var(--lh-title); }
+/* Schon vor dem Laden der Einstellungen wählt im Testmodus kein Link (docs/API.md Nachtrag 11: data-test-mode am <html>). */
+html[data-test-mode="1"] a[href^="tel:"] { pointer-events: none; text-decoration: none; color: inherit; }
+.pp-step-today { border-left: 4px solid var(--ochre); padding-left: var(--s-2); }
+
+/* ---------------------------------------------------------------- Abschluss: Gelenklinie läuft durch, Häkchen, Terminkarte */
+.pp-done { gap: var(--s-5); }
+.pp-done-mark { display: flex; align-items: center; gap: var(--s-3); }
+.pp-done-mark .pp-steps { flex: 1 1 auto; }
+.pp-done-mark .gz-check { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pp-done-mark .pp-steps { animation: pp-run var(--d-4) var(--ease) both; transform-origin: left center; }
+}
+@keyframes pp-run { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px -6px -6px -6px); } }
+.pp-done-sec { display: grid; gap: var(--s-2); }
+.pp-done-sec h2 { font-size: var(--t-section); }
+/* „Bitte mitbringen“ als kurze Liste mit Kästchenzeichen (Wireframe 4.6) – zum Abhaken im Kopf, kein Bedienelement. */
+.pp-bring { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.pp-bring li { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); gap: 10px; align-items: start; }
+/* RD2-15: ruhiger Gelenkpunkt statt eines Kästchens, das bedienbar aussieht. */
+.pp-bring li::before { content: ""; width: .5em; height: .5em; margin: .55em 0 0 .3em; border-radius: var(--r-full); background: var(--cyan, var(--petrol)); }
+.pp-relogin-h { font-size: var(--t-section); margin: var(--s-2) 0 0; }
+.pp-done .pc-text { font-size: var(--t-body); font-weight: 400; }
+.pp-done .pc-plain { gap: var(--s-1); margin-top: calc(-1 * var(--s-2)); }
+.pp-done .pc-sub { font-size: var(--t-small); }
+
+/* ---------------------------------------------------------------- Breite Fenster: Begleitspalte (ab 1024 px) */
+.pp-aside-when { font-size: var(--t-strong); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) {
+  /* Dort trägt die senkrechte Schrittliste der Begleitspalte die Punkte; oben bleibt die Zeile „Schritt x von 6“ (eine Fortschrittsanzeige). */
+  .pp-shell .pp-progress .pp-steps { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .pp-page .pt-main > :not(.gz-layout) { max-width: var(--col); }
+}
+
+/* ---------------------------------------------------------------- Kontrastmodus des Systems */
+@media (forced-colors: active) {
+  .pp-modecard.is-chosen { border: 3px solid Highlight; }
+  .pp-modecard.is-chosen::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; box-shadow: none; }
+  .pp-modecard.is-chosen::after { forced-color-adjust: none; border-color: HighlightText; }
+  .pp-steps li.is-now + li::before { background: CanvasText; }
+  .pc-avatar-line { stroke: CanvasText; }
+  .pc-avatar-dot { fill: Highlight; }
+  .pp-keyhint { border: 1px solid CanvasText; }
+  .pp-mark { stroke: CanvasText; }
+  .pp-mark.is-main { fill: Highlight; }
+}
+
+/* ---------------------------------------------------------------- R12 Prüfschleife 2 (Fixer G2, Vorbereitung) */
+/* Warnzeichen- und Sicherheits-Tor: dieselben Antwortknöpfe wie in der Buchung (.gz-answers). Die Leiste trägt dort nur „Zurück“. */
+.pp-urgent-gate, .pp-safety-gate .gz-answers { display: grid; gap: var(--s-3); }
+.pp-safety-gate { display: grid; gap: var(--s-4); }
+.pp-page [data-fk="pp-dialog"] .pt-bar > .btn:only-child { flex: 0 1 auto; margin-right: auto; }
+.pp-page [data-fk="pp-form"] .pp-urgent-gate { margin-top: var(--s-2); }
+/* RD2-7: Die Figur ist über dem Falz zu sehen – ihre Höhe richtet sich nach dem Fenster (Knie bei 390 × 844 über der Leiste). */
+.pp-page .pp-map .pt-bodymap-frame { width: min(100%, 320px); }
+.pp-page .pp-map .pt-bodymap-frame > .pt-bodymap-svg { width: auto; height: clamp(300px, calc(100dvh - 30rem), 528px); aspect-ratio: 100 / 220; }
+@media (min-width: 768px) { .pp-page .pp-map .pt-bodymap-frame > .pt-bodymap-svg { height: clamp(380px, calc(100dvh - 24rem), 640px); } }
+/* RP2-5: Bereich und Seite, wenn die Stelle wechselt – kurze Knöpfe in zwei Spalten. */
+.pt-vague-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.pt-vague-areas .btn { width: 100%; min-width: 0; white-space: normal; }
+.pt-vague-areas .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Typografie: ausgeglichene Überschriften, ruhiger Lesetext. */
+.pp-page h1, .pp-page h2, .pp-page .pp-display { text-wrap: balance; }
+.pp-page p, .pp-page li { text-wrap: pretty; }

@@ -1,0 +1,15 @@
+# Datenstand und Laufzeitordner (entstehen beim Start, nur erfundene Testdaten)
+.runtime/
+*.tmp
+# Werkzeuge und Abhängigkeiten
+.claude/
+node_modules/
+coverage/
+# Logs und Ausgaben der Browserprüfung
+*.log
+logs/
+scripts/browser/out/
+# Umgebung und Betriebssystem
+.env
+.env.*
+.DS_Store
