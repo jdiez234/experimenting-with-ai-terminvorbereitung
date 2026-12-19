@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de" data-test-mode="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>Seite nicht gefunden – Gelenkzentrum Jena</title>
+  <script>
+    (function () {
+      var base = "/experimenting-with-ai-terminvorbereitung/";
+      var path = location.pathname;
+      if (path.indexOf(base) !== 0) return;
+      var rest = path.slice(base.length);
+      var start = /^patient\/start\/([A-Za-z0-9-]{1,12})\/?$/.exec(rest);
+      var params = new URLSearchParams(location.search);
+      var target = null;
+      if (start) target = base + '?start=' + encodeURIComponent(start[1]) + (params.get('to') === 'vorbereitung' ? '&to=vorbereitung' : '');
+      else if (/^patient\/vorbereitung\/?$/.test(rest)) target = base + 'vorbereitung.html' + location.search + location.hash;
+      else if (/^patient\/?$/.test(rest)) target = base + location.search + location.hash;
+      if (target) location.replace(target);
+    })();
+  </script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: Canvas; color: CanvasText; }
+    .band { margin: 0; padding: .5rem 1rem; background: #fff3c4; color: #3d3000; font-size: .95rem; }
+    main { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.5; }
+    a { color: LinkText; }
+  </style>
+</head>
+<body>
+  <p class="band">Testumgebung – bitte erfundene Daten, keine echten Gesundheitsdaten.</p>
+  <main>
+    <h1>Diese Seite gibt es nicht</h1>
+    <p>Vielleicht ist der Link unvollständig. Über die Startseite kommen Sie zu Ihrem Termin, zur Buchung und zur Vorbereitung.</p>
+    <p>In dringenden Fällen: 112, ärztlicher Bereitschaftsdienst 116 117.</p>
+    <p><a href="/experimenting-with-ai-terminvorbereitung/">Zur Startseite</a></p>
+  </main>
+</body>
+</html>
